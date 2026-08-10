@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATHEON — Vault Ghost Production</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000; --surface: #060606; --surface-2: #0b0b0b;
+      --border: rgba(255,255,255,0.055); --border-h: rgba(255,255,255,0.11);
+      --text: #f0ede8; --text-read: #b8b4ae; --text-dim: #5a5a5a; --text-faint: #222;
+      --red: #b52a1e; --red-bright: #e03322; --red-glow: rgba(181,42,30,0.14); --red-border: rgba(181,42,30,0.35);
+      --c-techno:#cc3333; --c-melodic:#4477cc; --c-progressive:#33aaaa; --c-deep:#9944cc; --c-ambient:#44aa77;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;font-size:14px}
+    body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E")}
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:var(--red)}
+
+    /* HEADER */
+    header{position:fixed;inset:0 0 auto 0;z-index:300;height:64px;padding:0 52px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.28em;color:var(--text);text-decoration:none;transition:color 0.2s}
+    .logo:hover{color:var(--red-bright)}
+    .logo span{color:var(--red)}
+    nav{display:flex;gap:36px;align-items:center}
+    nav a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color 0.2s}
+    nav a:hover{color:var(--text)}
+    nav a.active{color:var(--text)}
+    .nav-cta{color:var(--red-bright)!important;border:1px solid var(--red-border);padding:7px 20px;transition:background 0.2s,color 0.2s!important}
+    .nav-cta:hover{background:var(--red-glow)!important}
+    .lang-switch{display:flex;align-items:center;gap:5px;margin-left:8px;padding-left:20px;border-left:1px solid var(--border)}
+    .lang-btn{background:none;border:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:0.18em;color:var(--text-dim);cursor:pointer;padding:0;transition:color 0.2s;text-transform:uppercase}
+    .lang-btn:hover{color:var(--text)}.lang-btn.active{color:var(--red-bright)}
+    .lang-sep{color:var(--text-faint);font-size:10px}
+
+    /* ARTIST HERO */
+    .artist-hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .artist-hero::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:700px;height:700px;background:radial-gradient(ellipse,rgba(140,20,10,0.25) 0%,transparent 65%);pointer-events:none;z-index:0}
+    .ah-photo-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1}
+    .ah-photo-wrap img{height:90vh;width:auto;mix-blend-mode:screen;filter:brightness(0.88) contrast(1.08)}
+    .ah-photo-wrap::after{content:'';position:absolute;bottom:0;left:0;right:0;height:220px;background:linear-gradient(transparent,#000);pointer-events:none}
+    .ah-content{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px}
+    .ah-eyebrow{font-size:9px;letter-spacing:0.45em;text-transform:uppercase;color:var(--red);font-weight:600}
+    .ah-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,22vw,340px);letter-spacing:0.1em;color:rgba(240,237,232,0.88);line-height:0.85;animation:heroFade 0.9s ease both 0.1s}
+    .ah-tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+    .ah-tag{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;padding:4px 12px;border:1px solid var(--border-h);color:var(--text-dim);font-weight:600}
+    .scroll-ind{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;animation:fadeUp 0.8s ease both 0.7s}
+    .scroll-ind-text{font-size:12px;letter-spacing:0.35em;text-transform:uppercase;color:rgba(255,255,255,0.85)}
+    .scroll-ind-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--red),transparent);animation:scrollLine 2.2s ease-in-out infinite}
+    @keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;opacity:1}50%{transform:scaleY(1);transform-origin:top;opacity:1}51%{transform:scaleY(1);transform-origin:bottom;opacity:1}100%{transform:scaleY(0);transform-origin:bottom;opacity:0}}
+
+    /* SHARED SECTION */
+    .section-label{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--red);margin-bottom:10px;display:flex;align-items:center;gap:12px;font-weight:600}
+    .section-label::before{content:'';display:block;width:28px;height:1px;background:var(--red)}
+    .section-title{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:0.08em;color:var(--text);line-height:1}
+    .section-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px}
+
+    /* CATALOG */
+    .catalog{background:var(--surface);box-shadow:0 -60px 120px rgba(0,0,0,0.9) inset;padding:100px 52px 140px;position:relative}
+    .catalog::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red-border),transparent)}
+    .catalog-inner{max-width:1300px;margin:0 auto}
+    .genre-filters{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .filter-btn{padding:6px 18px;background:transparent;border:1px solid var(--border);color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+    .filter-btn:hover{border-color:var(--border-h);color:var(--text)}
+    .filter-btn.active{background:var(--text);color:#000;border-color:var(--text)}
+    .track-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:1px;background:var(--border)}
+    .track-card{background:var(--bg);padding:36px;display:flex;flex-direction:column;position:relative;transition:background 0.3s;animation:fadeUp 0.5s ease both}
+    .track-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gc,var(--red));transform:scaleX(0);transform-origin:left;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1)}
+    .track-card:hover{background:var(--surface-2)}
+    .track-card:hover::before{transform:scaleX(1)}
+    .track-card.is-sold{opacity:0.4;pointer-events:none}
+    .sold-strip{display:inline-block;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--text-dim);font-weight:700;border:1px solid var(--text-dim);padding:3px 10px}
+    .card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .track-num{font-size:11px;letter-spacing:0.2em;color:var(--text-dim);font-weight:600}
+    .genre-tag{font-size:10px;letter-spacing:0.25em;text-transform:uppercase;padding:3px 11px;border:1px solid var(--gc,var(--red));color:var(--gc,var(--red));font-weight:600}
+    .track-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:18px}
+    .track-specs{display:flex;gap:28px;margin-bottom:22px}
+    .spec-lbl{font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:4px;font-weight:600}
+    .spec-val{font-size:13px;color:var(--text-read);font-weight:500;letter-spacing:0.04em}
+    .waveform{height:36px;display:flex;align-items:center;gap:2px;margin-bottom:22px;cursor:pointer}
+    .wf-bar{flex:1;background:var(--gc,var(--red));opacity:0.15;min-width:1px;border-radius:1px;transition:opacity 0.2s}
+    .track-card:hover .wf-bar{opacity:0.25}
+    @keyframes wfPulse{0%,100%{opacity:0.5;transform:scaleY(0.75)}50%{opacity:1;transform:scaleY(1.08)}}
+    .wf-bar.playing{animation:wfPulse 0.45s ease-in-out infinite alternate}
+    .card-sep{height:1px;background:var(--border);margin-bottom:20px}
+    .track-desc{font-size:13px;color:var(--text-read);line-height:1.75;margin-bottom:26px;flex:1;font-weight:400}
+    .card-actions{display:flex;gap:8px}
+    .btn-play{width:42px;height:42px;flex-shrink:0;background:transparent;border:1px solid var(--border);color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
+    .btn-play:hover{border-color:var(--gc,var(--red));color:var(--gc,var(--red))}
+    .btn-play.playing{border-color:var(--gc,var(--red));color:var(--gc,var(--red));background:rgba(0,0,0,0.5)}
+    .btn-play svg{width:12px;height:12px;pointer-events:none}
+    .btn-offer{flex:1;padding:0 20px;height:42px;background:transparent;border:1px solid var(--border-h);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;cursor:pointer;transition:all 0.22s}
+    .btn-offer:hover{background:var(--text);color:#000;border-color:var(--text)}
+    .empty-state{grid-column:1/-1;padding:80px;text-align:center;color:var(--text-dim);font-size:11px;letter-spacing:0.3em;text-transform:uppercase;font-weight:600}
+
+    /* EPs & ALBUMS */
+    .releases{background:var(--bg);position:relative;padding:110px 52px 130px}
+    .releases::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-h),transparent)}
+    .releases-inner{max-width:1300px;margin:0 auto}
+    .release-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1px;background:var(--border)}
+    .release-card{background:var(--surface);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background 0.3s;animation:fadeUp 0.5s ease both}
+    .release-card:hover{background:var(--surface-2)}
+    .release-cover{width:100%;aspect-ratio:1/1;position:relative;overflow:hidden;flex-shrink:0}
+    .release-cover-inner{position:absolute;inset:0;background:var(--cover-grad);transition:transform 0.5s cubic-bezier(0.22,1,0.36,1)}
+    .release-card:hover .release-cover-inner{transform:scale(1.04)}
+    .release-cover-inner::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(0,0,0,0.15) 40px,rgba(0,0,0,0.15) 41px)}
+    .release-cover-inner::after{content:'';position:absolute;bottom:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.06) 0%,transparent 70%)}
+    .release-type-badge{position:absolute;top:16px;left:16px;font-size:9px;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;padding:4px 10px;background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.1);color:var(--text-dim);z-index:2}
+    .sold-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.72);display:flex;align-items:center;justify-content:center;z-index:5}
+    .sold-overlay-text{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.25em;color:var(--text-dim);border:1px solid var(--text-dim);padding:6px 20px}
+    .release-body{padding:24px 28px 28px;flex:1;display:flex;flex-direction:column}
+    .release-meta-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .release-genre{font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gc,var(--red));font-weight:600;border:1px solid var(--gc,var(--red));padding:2px 9px}
+    .release-year{font-size:11px;color:var(--text-dim);letter-spacing:0.1em}
+    .release-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:8px}
+    .release-track-list{list-style:none;margin-bottom:20px;flex:1}
+    .release-track-list li{font-size:11px;color:var(--text-read);font-weight:500;padding:5px 0;border-bottom:1px solid var(--border);letter-spacing:0.04em;display:flex;justify-content:space-between}
+    .release-track-list li:last-child{border-bottom:none}
+    .tl-num{color:var(--text-dim);margin-right:10px}
+    .tl-bpm{color:var(--text-dim);font-size:11px}
+    .btn-release{width:100%;height:40px;background:transparent;border:1px solid var(--border-h);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;cursor:pointer;transition:all 0.22s}
+    .btn-release:hover{background:var(--text);color:#000;border-color:var(--text)}
+    .btn-release:disabled{opacity:0.25;cursor:not-allowed;border-color:var(--border)}
+
+    /* BIO */
+    .bio{background:var(--surface);position:relative;padding:110px 52px 130px}
+    .bio::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red-border),transparent)}
+    .bio-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:100px;align-items:start}
+    .bio-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(64px,8vw,110px);letter-spacing:0.06em;line-height:0.9;color:var(--text);margin-bottom:28px}
+    .bio-tools{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-bottom:28px}
+    .bio-tool{background:var(--bg);padding:14px 18px;display:flex;align-items:center;gap:14px}
+    .bio-tool-icon{width:28px;height:28px;border:1px solid var(--border-h);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .bio-tool-icon svg{width:14px;height:14px;fill:none;stroke:var(--text-dim);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .bio-tool-name{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:0.12em;color:var(--text)}
+    .bio-tool-note{font-size:12px;color:var(--text-dim);letter-spacing:0.1em;margin-left:auto}
+    .bio-pills{display:flex;flex-wrap:wrap;gap:6px}
+    .bio-pill{font-size:9px;letter-spacing:0.2em;text-transform:uppercase;font-weight:600;padding:5px 14px;border:1px solid var(--border);color:var(--text-dim)}
+    .bio-right{}
+    .bio-quote{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.05em;line-height:1.1;color:var(--text);margin-bottom:32px;padding-left:20px;border-left:2px solid var(--red)}
+    .bio-text{font-size:13px;color:var(--text-read);line-height:1.9;margin-bottom:18px;font-weight:400}
+    .bio-stat-row{display:flex;gap:1px;background:var(--border);margin-top:40px}
+    .bio-stat{background:var(--bg);padding:20px 24px;flex:1}
+    .bio-stat-n{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:0.08em;color:var(--text);line-height:1}
+    .bio-stat-l{font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-read);font-weight:600;margin-top:4px}
+
+    /* ABOUT */
+    .about{background:var(--bg);position:relative;padding:110px 52px 120px}
+    .about::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-h),transparent)}
+    .about::after{content:'';position:absolute;top:0;left:0;right:0;height:200px;background:linear-gradient(to bottom,rgba(6,6,6,0.8),transparent);pointer-events:none}
+    .about-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1.6fr;gap:100px;align-items:start;position:relative;z-index:1}
+    .about-title{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:24px}
+    .about-title em{font-style:normal;color:var(--red-bright)}
+    .about-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:40px}
+    .about-stat{background:var(--bg);padding:20px 22px}
+    .stat-n{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:0.08em;color:var(--text);line-height:1}
+    .stat-l{font-size:12px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-read);font-weight:600;margin-top:4px}
+    .about-text{font-size:13px;color:var(--text-read);line-height:1.85;margin-bottom:18px;font-weight:400}
+    .about-detail{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .about-detail:last-of-type{border-bottom:none;margin-bottom:32px}
+    .about-detail-icon{width:22px;height:22px;border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+    .about-detail-icon svg{width:10px;height:10px;fill:none;stroke:var(--red);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .about-detail-text{font-size:12px;color:var(--text-read);font-weight:500;line-height:1.6}
+    .about-detail-text strong{display:block;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text);margin-bottom:2px;font-weight:700}
+    .license-grid{margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+    .license-card{background:var(--surface);padding:28px 24px;position:relative}
+    .license-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--gc,var(--red))}
+    .lc-label{font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gc,var(--red));font-weight:600;margin-bottom:14px}
+    .lc-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.1em;color:var(--text);margin-bottom:14px}
+    .lc-items{list-style:none}
+    .lc-items li{font-size:12px;color:var(--text-read);font-weight:500;padding:4px 0;border-bottom:1px solid var(--border);letter-spacing:0.03em}
+    .lc-items li:last-child{border-bottom:none}
+    .lc-items li::before{content:'— ';color:var(--text-faint)}
+
+    /* FOOTER */
+    footer{background:var(--bg);border-top:1px solid var(--border);padding:36px 52px;display:flex;align-items:center;justify-content:space-between}
+    .footer-wordmark{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.3em;color:var(--text-dim)}
+    .footer-note{font-size:11px;letter-spacing:0.15em;color:var(--text-dim);font-weight:500}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:800;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.28s}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--surface);border:1px solid var(--border-h);border-top:2px solid var(--red);max-width:520px;width:100%;padding:48px 44px;position:relative;transform:translateY(18px);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1)}
+    .modal-overlay.open .modal{transform:translateY(0)}
+    .modal-close{position:absolute;top:18px;right:20px;background:none;border:none;color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.15em;cursor:pointer;transition:color 0.2s;text-transform:uppercase}
+    .modal-close:hover{color:var(--text)}
+    .modal-eyebrow{font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--red-bright);margin-bottom:10px;font-weight:600}
+    .modal h2{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:6px}
+    .modal-track-meta{font-size:12px;color:var(--text-dim);margin-bottom:32px;padding-bottom:28px;border-bottom:1px solid var(--border);font-weight:500;letter-spacing:0.06em}
+    .form-row{margin-bottom:18px}
+    .form-lbl{display:block;font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:7px;font-weight:600}
+    .form-input,.form-select,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:500;font-size:13px;padding:10px 14px;outline:none;transition:border-color 0.2s;resize:none;-webkit-appearance:none}
+    .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--red)}
+    .form-textarea{height:88px}
+    .select-wrap{position:relative}
+    .select-wrap::after{content:'↓';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-dim);pointer-events:none;font-size:13px}
+    .modal-note{font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:24px;border-left:2px solid var(--border);padding-left:14px;font-weight:500}
+    .btn-submit{width:100%;height:48px;background:var(--red);border:none;color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.28em;text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+    .btn-submit:hover{background:var(--red-bright)}
+
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes heroFade{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+
+    /* RESPONSIVE */
+    @media(max-width:960px){
+      header{padding:0 28px}
+      nav a:not(.nav-cta){display:none}
+      .catalog{padding:80px 0 100px}.catalog-inner{padding:0}
+      .section-header{flex-direction:column;align-items:flex-start;gap:20px;padding:0 28px;margin-bottom:40px}
+      .genre-filters{justify-content:flex-start}
+      .track-grid{grid-template-columns:1fr}.track-card{padding:28px}
+      .releases{padding:80px 28px 100px}.release-grid{grid-template-columns:1fr 1fr}
+      .bio{padding:80px 28px 90px}.bio-inner{grid-template-columns:1fr;gap:48px}
+      .about{padding:80px 28px 90px}.about-inner{grid-template-columns:1fr;gap:48px}
+      .license-grid{grid-template-columns:1fr}
+      footer{flex-direction:column;gap:12px;padding:28px;text-align:center}
+      .modal{padding:36px 24px}
+      .bio-stat-row{flex-wrap:wrap}
+    }
+    @media(max-width:600px){.release-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">VAULT<span>.</span></a>
+  <nav>
+    <a href="atheon.html" class="active">Atheon</a>
+    <a href="crota.html">Crota</a>
+    <a href="oryx.html">Oryx</a>
+    <a href="mailto:YOUR_EMAIL@email.com" class="nav-cta">Make an Offer</a>
+    <div class="lang-switch">
+      <button class="lang-btn" data-lang="en">EN</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" data-lang="es">ES</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" data-lang="pt">PT</button>
+    </div>
+  </nav>
+</header>
+
+<section class="artist-hero">
+  <div class="ah-photo-wrap">
+    <img src="./atheon.png" alt="Atheon" draggable="false">
+  </div>
+  <div class="ah-content">
+    <div class="ah-eyebrow">Ghost Producer</div>
+    <h1 class="ah-name">ATHEON</h1>
+    <div class="ah-tags">
+      <span class="ah-tag">Techno</span>
+      <span class="ah-tag">Melodic</span>
+      <span class="ah-tag">Progressive</span>
+      <span class="ah-tag">Deep House</span>
+      <span class="ah-tag">Ambient</span>
+    </div>
+  </div>
+  <div class="scroll-ind" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-ind-line"></div>
+    <div class="scroll-ind-text">Catalog</div>
+  </div>
+</section>
+
+<section class="catalog" id="catalog">
+  <div class="catalog-inner">
+    <div class="section-header">
+      <div>
+        <p class="section-label">Available Tracks</p>
+        <h2 class="section-title">Catalog</h2>
+      </div>
+      <div class="genre-filters" id="genreFilters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="techno">Techno</button>
+        <button class="filter-btn" data-filter="melodic">Melodic</button>
+        <button class="filter-btn" data-filter="progressive">Progressive</button>
+        <button class="filter-btn" data-filter="deep">Deep House</button>
+        <button class="filter-btn" data-filter="ambient">Ambient</button>
+      </div>
+    </div>
+    <div class="track-grid" id="trackGrid"></div>
+  </div>
+</section>
+
+<section class="releases" id="releases">
+  <div class="releases-inner">
+    <div class="section-header">
+      <div>
+        <p class="section-label">Full Projects</p>
+        <h2 class="section-title">EPs & Albums</h2>
+      </div>
+    </div>
+    <div class="release-grid" id="releaseGrid"></div>
+  </div>
+</section>
+
+<section class="bio" id="bio">
+  <div class="bio-inner">
+    <div class="bio-left">
+      <p class="section-label" style="margin-bottom:14px">Bio</p>
+      <h2 class="bio-name">ATHEON</h2>
+      <div class="bio-tools">
+        <div class="bio-tool">
+          <div class="bio-tool-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <span class="bio-tool-name">FL Studio</span>
+          <span class="bio-tool-note">Primary DAW</span>
+        </div>
+        <div class="bio-tool">
+          <div class="bio-tool-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M8 21h8M12 17v4"/></svg></div>
+          <span class="bio-tool-name">Ableton Live</span>
+          <span class="bio-tool-note">Secondary DAW</span>
+        </div>
+        <div class="bio-tool">
+          <div class="bio-tool-icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+          <span class="bio-tool-name">Programming</span>
+          <span class="bio-tool-note">Software Dev</span>
+        </div>
+      </div>
+      <div class="bio-pills">
+        <span class="bio-pill">Techno</span><span class="bio-pill">Melodic</span>
+        <span class="bio-pill">Progressive</span><span class="bio-pill">Deep House</span>
+        <span class="bio-pill">Ambient</span><span class="bio-pill">.WAV Only</span>
+      </div>
+    </div>
+    <div class="bio-right">
+      <blockquote class="bio-quote">Behind the music,<br>there is no face.<br>Only the sound.</blockquote>
+      <p class="bio-text">Atheon is a ghost producer and software developer with over five years dedicated to electronic music. Shaped by the raw mechanics of Techno and its many subgenres — from industrial darkness to melodic depth, from hypnotic progressions to peak-hour brutality — every track is a study in precision and feel.</p>
+      <p class="bio-text">A programmer by trade, Atheon applies the same systems thinking that runs through code to music production: every element has a function, nothing is arbitrary, and the architecture beneath the sound is as deliberate as what you hear. FL Studio and Ableton Live are the tools. The craft is in how they're used.</p>
+      <p class="bio-text">The alias was built for anonymity. No real name surfaces here. Part of the Vault collective — a group of producers who operate under the same principle: fictional names, real craft. All productions delivered exclusively as uncompressed <strong>.WAV</strong> files, professionally mixed and mastered.</p>
+      <div class="bio-stat-row">
+        <div class="bio-stat"><div class="bio-stat-n">5+</div><div class="bio-stat-l">Years Producing</div></div>
+        <div class="bio-stat"><div class="bio-stat-n" id="bioStatTracks">—</div><div class="bio-stat-l">Available Tracks</div></div>
+        <div class="bio-stat"><div class="bio-stat-n">WAV</div><div class="bio-stat-l">Delivery Format</div></div>
+        <div class="bio-stat"><div class="bio-stat-n">48h</div><div class="bio-stat-l">Response Time</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="about-inner">
+    <div>
+      <p class="section-label" style="margin-bottom:12px">The Service</p>
+      <h2 class="about-title">The work is ours.<br><em>The credit</em><br>is yours.</h2>
+      <div class="about-stat-grid">
+        <div class="about-stat"><div class="stat-n" id="statTotal">—</div><div class="stat-l">Available Tracks</div></div>
+        <div class="about-stat"><div class="stat-n">5</div><div class="stat-l">Genres</div></div>
+        <div class="about-stat"><div class="stat-n">48h</div><div class="stat-l">Response Time</div></div>
+        <div class="about-stat"><div class="stat-n">WAV</div><div class="stat-l">Delivery</div></div>
+      </div>
+    </div>
+    <div>
+      <p class="about-text">This catalog is built and maintained by Atheon — one of the ghost producers in the Vault collective. All producers operate under fictional aliases. No real names, no credits. Just clean, professional music ready to carry your name on any platform.</p>
+      <p class="about-text">Every production is made in FL Studio or Ableton Live and delivered as an uncompressed <strong>.WAV</strong> file, fully mixed and mastered. Release-ready.</p>
+      <div class="about-detail">
+        <div class="about-detail-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <div class="about-detail-text"><strong>Delivered as .WAV</strong>Uncompressed, 24-bit stereo. Mixed and mastered, ready to upload.</div>
+      </div>
+      <div class="about-detail">
+        <div class="about-detail-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="about-detail-text"><strong>Full Anonymity</strong>All producers use fictional identities. No real names disclosed at any point.</div>
+      </div>
+      <div class="about-detail">
+        <div class="about-detail-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div>
+        <div class="about-detail-text"><strong>Proposal-Based Pricing</strong>Send your offer. Pricing adapts to licensing type, exclusivity, and intended use.</div>
+      </div>
+      <div class="license-grid">
+        <div class="license-card" style="--gc:var(--red-bright)">
+          <div class="lc-label">Exclusive</div><div class="lc-title">Full Rights</div>
+          <ul class="lc-items"><li>Removed from catalog forever</li><li>All rights transfer to you</li><li>No royalty claims ever</li><li>Project files on request</li></ul>
+        </div>
+        <div class="license-card" style="--gc:var(--text-dim)">
+          <div class="lc-label">Non-Exclusive</div><div class="lc-title">Shared Rights</div>
+          <ul class="lc-items"><li>Multiple buyers allowed</li><li>Unlimited distribution</li><li>No royalty claims</li><li>Lower entry price</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-wordmark">VAULT GHOST PRODUCTION</div>
+  <div class="footer-note">All tracks delivered as .WAV · Mixed & Mastered</div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose">✕ Close</button>
+    <p class="modal-eyebrow">Make an Offer</p>
+    <h2 id="modalTitle">Track Title</h2>
+    <p class="modal-track-meta" id="modalMeta">Genre · BPM · Key · Duration</p>
+    <div class="form-row"><label class="form-lbl" for="fName">Artist / Producer Name</label><input class="form-input" type="text" id="fName" placeholder="Your artist name" autocomplete="name"></div>
+    <div class="form-row"><label class="form-lbl" for="fEmail">Email</label><input class="form-input" type="email" id="fEmail" placeholder="your@email.com" autocomplete="email"></div>
+    <div class="form-row"><label class="form-lbl" for="fLicense">License Type</label><div class="select-wrap"><select class="form-select" id="fLicense"><option value="exclusive">Exclusive — Full rights, removed from catalog</option><option value="nonexclusive">Non-Exclusive — Multiple buyers allowed</option></select></div></div>
+    <div class="form-row"><label class="form-lbl" for="fMessage">Your Offer + Project Details</label><textarea class="form-textarea" id="fMessage" placeholder="$___ — Describe your project, release plans, label..."></textarea></div>
+    <p class="modal-note">Proposals reviewed within 48 hours. Files delivered as uncompressed .WAV. Exclusive deals include full rights transfer.</p>
+    <button class="btn-submit" id="btnSubmit">Send Proposal →</button>
+  </div>
+</div>
+
+<script>
+  const EMAIL = 'YOUR_EMAIL@email.com';
+  const TRACKS = [
+    {id:1,title:'Concrete Ritual',genre:'techno',genreLabel:'Techno',bpm:138,key:'A min',dur:'6:42',sold:false,desc:'A raw, driving peak-hour techno cut. Aggressive kick pattern, hypnotic hi-hat rolls, and a synth motif that loops deep into the mix. Built for the darkest rooms.'},
+    {id:2,title:'Phosphene',genre:'melodic',genreLabel:'Melodic',bpm:123,key:'D min',dur:'7:18',sold:true,desc:'Expansive melodic techno with emotional chord progressions and evolving textured pads. The track breathes and opens over seven minutes — built for a journey.'},
+    {id:3,title:'Solar Drift',genre:'progressive',genreLabel:'Progressive',bpm:126,key:'F# min',dur:'8:04',sold:false,desc:'Progressive house that builds slow and rewards patience. A tension arc across eight minutes with a payoff that hits like dawn breaking at an open-air stage.'},
+    {id:4,title:'Undertow',genre:'deep',genreLabel:'Deep House',bpm:122,key:'G min',dur:'7:30',sold:false,desc:'Hypnotic deep house with organic percussion, Rhodes-like keys, and a low-end that moves you without you noticing. The kind of track that closes a perfect set.'},
+    {id:5,title:'Signal Loss',genre:'techno',genreLabel:'Techno',bpm:142,key:'B min',dur:'6:15',sold:true,desc:'Industrial-influenced techno with glitchy percussion and distorted, heavy bass. Uncompromising and functional for hard, relentless floors.'},
+    {id:6,title:'Aurelius',genre:'melodic',genreLabel:'Melodic',bpm:124,key:'C min',dur:'7:55',sold:false,desc:'Cinematic melodic techno — orchestral textures blended with electronic production into something that refuses genre labels. A serious artistic statement.'},
+    {id:7,title:'Stasis Field',genre:'ambient',genreLabel:'Ambient',bpm:90,key:'E maj',dur:'9:12',sold:false,desc:'Meditative ambient built from granular synthesis and processed field recordings. Works as a set opener, intro track, or standalone release.'},
+    {id:8,title:'Meridian',genre:'progressive',genreLabel:'Progressive',bpm:128,key:'A min',dur:'8:33',sold:false,desc:'Progressive house with soul — classic chord stabs reinterpreted through a modern lens. The extended breakdown earns every second of its release.'},
+    {id:9,title:'Liminal Hour',genre:'deep',genreLabel:'Deep House',bpm:120,key:'Bb min',dur:'6:58',sold:false,desc:'Warm, textured deep house for the hours between midnight and dawn. Subtle vocal chops float above a groove that never lets up.'},
+  ];
+  const RELEASES = [
+    {id:1,title:'Void Protocol',type:'EP',genre:'Techno',year:2024,sold:true,gc:'var(--c-techno)',cover:'radial-gradient(ellipse at 30% 40%,#4a0505 0%,#1a0202 50%,#080202 100%)',tracks:[{name:'Descent',bpm:138},{name:'Iron Signal',bpm:140},{name:'Null Circuit',bpm:136},{name:'Void State',bpm:142}]},
+    {id:2,title:'Liminal States',type:'EP',genre:'Melodic',year:2024,sold:false,gc:'var(--c-melodic)',cover:'radial-gradient(ellipse at 60% 30%,#05184a 0%,#020a1a 50%,#020208 100%)',tracks:[{name:'Threshold',bpm:123},{name:'Between',bpm:124},{name:'Phosphene II',bpm:122}]},
+    {id:3,title:'Thermal Collapse',type:'Album',genre:'Mixed',year:2023,sold:true,gc:'var(--c-progressive)',cover:'radial-gradient(ellipse at 50% 60%,#04302e 0%,#021510 50%,#020808 100%)',tracks:[{name:'Ignition',bpm:126},{name:'Pressure Drop',bpm:128},{name:'Core Temp',bpm:130},{name:'Melt Phase',bpm:125},{name:'Superfluid',bpm:124},{name:'Afterburn',bpm:132},{name:'Slag',bpm:138},{name:'Cold Room',bpm:90}]},
+    {id:4,title:'Dark Matter',type:'EP',genre:'Ambient',year:2024,sold:false,gc:'var(--c-ambient)',cover:'radial-gradient(ellipse at 40% 70%,#04302e 0%,#021816 60%,#020808 100%)',tracks:[{name:'Event Horizon',bpm:90},{name:'Singularity',bpm:88},{name:'Nebula',bpm:92},{name:'Dark Flow',bpm:86},{name:'Void Hum',bpm:80}]},
+    {id:5,title:'Sub Surface',type:'EP',genre:'Deep House',year:2023,sold:false,gc:'var(--c-deep)',cover:'radial-gradient(ellipse at 50% 50%,#250a3d 0%,#100418 50%,#060208 100%)',tracks:[{name:'Undertow II',bpm:120},{name:'Current',bpm:122},{name:'Depth Charge',bpm:118}]},
+  ];
+  const GC={techno:'var(--c-techno)',melodic:'var(--c-melodic)',progressive:'var(--c-progressive)',deep:'var(--c-deep)',ambient:'var(--c-ambient)'};
+  function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  function wf(n=52){let s='';for(let i=0;i<n;i++)s+=`<div class="wf-bar" style="height:${10+Math.random()*90}%"></div>`;return s}
+  let playing=null;let _filter='all';
+  function T(k){const l=getLang();return(TRANS[l]||{})[k]??TRANS.en[k]??k}
+  function getLang(){return localStorage.getItem('vgp-lang')||'en'}
+  function render(filter='all'){_filter=filter;
+    const grid=document.getElementById('trackGrid');grid.innerHTML='';
+    const list=filter==='all'?TRACKS:TRACKS.filter(t=>t.genre===filter);
+    if(!list.length){grid.innerHTML='<div class="empty-state">No tracks in this genre yet</div>';return}
+    list.forEach((t,i)=>{
+      const gc=GC[t.genre]||'var(--red)';const el=document.createElement('div');
+      el.className='track-card'+(t.sold?' is-sold':'');el.style.cssText=`--gc:${gc};animation-delay:${i*0.055}s`;el.dataset.id=t.id;
+      const actions=t.sold?`<span class="sold-strip">${T('sold_strip')}</span>`:`<button class="btn-play" data-id="${t.id}" aria-label="Preview"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg></button><button class="btn-offer" data-id="${t.id}">${T('offer_btn')}</button>`;
+      el.innerHTML=`<div class="card-top"><span class="track-num">${String(t.id).padStart(2,'0')}</span><span class="genre-tag">${t.genreLabel}</span></div><h3 class="track-title">${t.title}</h3><div class="track-specs"><div><div class="spec-lbl">${T('bpm')}</div><div class="spec-val">${t.bpm}</div></div><div><div class="spec-lbl">${T('key_lbl')}</div><div class="spec-val">${t.key}</div></div><div><div class="spec-lbl">${T('dur')}</div><div class="spec-val">${t.dur}</div></div></div><div class="waveform" data-id="${t.id}">${wf()}</div><div class="card-sep"></div><p class="track-desc">${t.desc}</p><div class="card-actions">${actions}</div>`;
+      grid.appendChild(el);
+    });bindCards();
+  }
+  function renderReleases(){
+    const grid=document.getElementById('releaseGrid');
+    grid.innerHTML='';
+    RELEASES.forEach((r,i)=>{
+      const el=document.createElement('div');el.className='release-card';el.style.cssText=`--gc:${r.gc};animation-delay:${i*0.07}s`;
+      const tl=r.tracks.slice(0,5).map((tr,ti)=>`<li><span><span class="tl-num">${String(ti+1).padStart(2,'0')} </span>${tr.name}</span><span class="tl-bpm">${tr.bpm} BPM</span></li>`).join('')+(r.tracks.length>5?`<li><span style="color:var(--text-dim)">+${r.tracks.length-5} more</span><span></span></li>`:'');
+      const sold=r.sold?`<div class="sold-overlay"><div class="sold-overlay-text">SOLD</div></div>`:'';
+      el.innerHTML=`<div class="release-cover"><div class="release-cover-inner" style="background:${r.cover}"></div><div class="release-type-badge">${r.type}</div>${sold}</div><div class="release-body"><div class="release-meta-row"><span class="release-genre">${r.genre}</span><span class="release-year">${r.year}</span></div><h3 class="release-title">${r.title}</h3><ul class="release-track-list">${tl}</ul><button class="btn-release" ${r.sold?'disabled':''} data-rid="${r.id}">${r.sold?T('sold_btn'):T('release_btn')}</button></div>`;
+      grid.appendChild(el);
+    });
+    document.querySelectorAll('.btn-release:not(:disabled)').forEach(b=>b.addEventListener('click',()=>{const r=RELEASES.find(x=>x.id===+b.dataset.rid);if(!r)return;window._activeItem={title:`${r.title} (${r.type})`,meta:`${r.genre} · ${r.tracks.length} tracks · ${r.year}`};document.getElementById('modalTitle').textContent=window._activeItem.title;document.getElementById('modalMeta').textContent=window._activeItem.meta;document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('fName').focus(),300)}));
+  }
+  document.getElementById('genreFilters').addEventListener('click',e=>{const b=e.target.closest('.filter-btn');if(!b)return;document.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.filter)});
+  function stopAll(){
+    if(window._audio){window._audio.pause();window._audio.onended=null;window._audio=null}
+    document.querySelectorAll('.btn-play.playing').forEach(b=>{b.classList.remove('playing');b.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>`});
+    document.querySelectorAll('.wf-bar.playing').forEach(b=>b.classList.remove('playing'));
+    playing=null
+  }
+  function togglePlay(id,slugTitle){
+    if(playing===id){stopAll();return}
+    stopAll();playing=id;
+    const btn=document.querySelector(`.btn-play[data-id="${id}"]`);
+    if(btn){btn.classList.add('playing');btn.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`}
+    const wfEl=document.querySelector(`.waveform[data-id="${id}"]`);
+    if(wfEl)wfEl.querySelectorAll('.wf-bar').forEach(b=>{if(Math.random()>0.32){b.classList.add('playing');b.style.animationDelay=`${Math.random()*0.45}s`;b.style.animationDuration=`${0.3+Math.random()*0.4}s`}})
+    if(slugTitle){
+      const audio=new Audio(`./audio/${slugTitle}.wav`);
+      audio.onerror=()=>{};
+      audio.play().catch(()=>{});
+      window._audio=audio;
+      audio.onended=stopAll;
+    }
+  }
+  function bindCards(){
+    document.querySelectorAll('.btn-play').forEach(b=>b.addEventListener('click',()=>{
+      const t=TRACKS.find(x=>x.id===+b.dataset.id);
+      togglePlay(+b.dataset.id,t?slug(t.title):null);
+    }));
+    document.querySelectorAll('.waveform').forEach(w=>w.addEventListener('click',()=>{
+      const t=TRACKS.find(x=>x.id===+w.dataset.id);
+      togglePlay(+w.dataset.id,t?slug(t.title):null);
+    }));
+    document.querySelectorAll('.btn-offer').forEach(b=>b.addEventListener('click',()=>{const t=TRACKS.find(x=>x.id===+b.dataset.id);if(!t)return;window._activeItem={title:t.title,meta:`${t.genreLabel} · ${t.bpm} BPM · ${t.key} · ${t.dur}`};document.getElementById('modalTitle').textContent=window._activeItem.title;document.getElementById('modalMeta').textContent=window._activeItem.meta;document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('fName').focus(),300)}));
+  }
+  const overlay=document.getElementById('modalOverlay');
+  function closeModal(){overlay.classList.remove('open');document.body.style.overflow=''}
+  document.getElementById('modalClose').addEventListener('click',closeModal);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+  document.getElementById('btnSubmit').addEventListener('click',()=>{
+    const name=document.getElementById('fName').value.trim();const email=document.getElementById('fEmail').value.trim();const license=document.getElementById('fLicense').value;const msg=document.getElementById('fMessage').value.trim();const item=window._activeItem;
+    if(!name||!email||!msg){alert(T('alert_fill'));return}
+    const ll=license==='exclusive'?T('ll_excl'):T('ll_non');
+    const sub=encodeURIComponent(`[ATHEON / Vault] Proposal: "${item?item.title:''}" — ${ll}`);
+    const body=encodeURIComponent(`Hi Atheon,\n\nI'm interested in: ${item?item.title:''}\nDetails: ${item?item.meta:''}\nLicense: ${ll}\n\nArtist: ${name}\nContact: ${email}\n\nOffer & details:\n${msg}`);
+    window.location.href=`mailto:${EMAIL}?subject=${sub}&body=${body}`;closeModal();
+  });
+  const avail=TRACKS.filter(t=>!t.sold).length;
+  document.getElementById('statTotal').textContent=avail;
+  document.getElementById('bioStatTracks').textContent=avail;
+  render();renderReleases();
+
+  // LANGUAGE SYSTEM
+  const TRANS={
+    en:{
+      nav_offer:'Make an Offer',
+      catalog_label:'Available Tracks',catalog_title:'Catalog',filter_all:'All',
+      releases_label:'Full Projects',releases_title:'EPs & Albums',
+      bio_label:'Bio',
+      bio_p1:'Atheon is a ghost producer and software developer with over five years dedicated to electronic music. Shaped by the raw mechanics of Techno and its many subgenres — from industrial darkness to melodic depth, from hypnotic progressions to peak-hour brutality — every track is a study in precision and feel.',
+      bio_p2:"A programmer by trade, Atheon applies the same systems thinking that runs through code to music production: every element has a function, nothing is arbitrary, and the architecture beneath the sound is as deliberate as what you hear. FL Studio and Ableton Live are the tools. The craft is in how they're used.",
+      bio_p3:'The alias was built for anonymity. No real name surfaces here. Part of the Vault collective — a group of producers who operate under the same principle: fictional names, real craft. All productions delivered exclusively as uncompressed <strong>.WAV</strong> files, professionally mixed and mastered.',
+      bio_stat_yrs:'Years Producing',bio_stat_tracks:'Available Tracks',bio_stat_fmt:'Delivery Format',bio_stat_resp:'Response Time',
+      bio_quote:'Behind the music,<br>there is no face.<br>Only the sound.',
+      about_label:'The Service',
+      about_title:'The work is ours.<br><em>The credit</em><br>is yours.',
+      about_p1:'This catalog is built and maintained by Atheon — one of the ghost producers in the Vault collective. All producers operate under fictional aliases. No real names, no credits. Just clean, professional music ready to carry your name on any platform.',
+      about_p2:'Every production is made in FL Studio or Ableton Live and delivered as an uncompressed <strong>.WAV</strong> file, fully mixed and mastered. Release-ready.',
+      about_s1:'Available Tracks',about_s2:'Genres',about_s3:'Response Time',about_s4:'Delivery',
+      about_d1t:'Delivered as .WAV',about_d1b:'Uncompressed, 24-bit stereo. Mixed and mastered, ready to upload.',
+      about_d2t:'Full Anonymity',about_d2b:'All producers use fictional identities. No real names disclosed at any point.',
+      about_d3t:'Proposal-Based Pricing',about_d3b:'Send your offer. Pricing adapts to licensing type, exclusivity, and intended use.',
+      lc_excl_lbl:'Exclusive',lc_excl_title:'Full Rights',
+      lc_non_lbl:'Non-Exclusive',lc_non_title:'Shared Rights',
+      footer_note:'All tracks delivered as .WAV · Mixed & Mastered',
+      bpm:'BPM',key_lbl:'Key',dur:'Duration',
+      offer_btn:'Make an Offer →',sold_strip:'Sold',sold_btn:'Sold Out',release_btn:'Make an Offer →',
+      modal_close:'✕ Close',modal_eyebrow:'Make an Offer',
+      modal_name_lbl:'Artist / Producer Name',modal_name_ph:'Your artist name',
+      modal_email_lbl:'Email',modal_email_ph:'your@email.com',
+      modal_license_lbl:'License Type',
+      modal_excl:'Exclusive — Full rights, removed from catalog',
+      modal_nonexcl:'Non-Exclusive — Multiple buyers allowed',
+      modal_msg_lbl:'Your Offer + Project Details',modal_msg_ph:'$___ — Describe your project, release plans, label...',
+      modal_note:'Proposals reviewed within 48 hours. Files delivered as uncompressed .WAV. Exclusive deals include full rights transfer.',
+      modal_submit:'Send Proposal →',
+      alert_fill:'Please fill in all fields.',ll_excl:'Exclusive License',ll_non:'Non-Exclusive License',
+    },
+    es:{
+      nav_offer:'Hacer una Oferta',
+      catalog_label:'Tracks Disponibles',catalog_title:'Catálogo',filter_all:'Todos',
+      releases_label:'Proyectos Completos',releases_title:'EPs & Álbumes',
+      bio_label:'Bio',
+      bio_p1:'Atheon es un productor fantasma y desarrollador de software con más de cinco años dedicados a la música electrónica. Moldeado por la mecánica cruda del Techno y sus subgéneros — desde la oscuridad industrial hasta la profundidad melódica, desde las progresiones hipnóticas hasta la brutalidad de hora pico — cada track es un estudio en precisión y sentimiento.',
+      bio_p2:'Programador de profesión, Atheon aplica el mismo pensamiento sistemático que recorre el código a la producción musical: cada elemento tiene una función, nada es arbitrario, y la arquitectura detrás del sonido es tan deliberada como lo que escuchas. FL Studio y Ableton Live son las herramientas. El arte está en cómo se usan.',
+      bio_p3:'El alias fue construido para el anonimato. Ningún nombre real aparece aquí. Parte del colectivo Vault — un grupo de productores que operan bajo el mismo principio: nombres ficticios, trabajo real. Todas las producciones entregadas exclusivamente como archivos <strong>.WAV</strong> sin comprimir, mezclados y masterizados profesionalmente.',
+      bio_stat_yrs:'Años Produciendo',bio_stat_tracks:'Tracks Disponibles',bio_stat_fmt:'Formato de Entrega',bio_stat_resp:'Tiempo de Respuesta',
+      bio_quote:'Detrás de la música,<br>no hay rostro.<br>Solo el sonido.',
+      about_label:'El Servicio',
+      about_title:'El trabajo es nuestro.<br><em>El crédito</em><br>es tuyo.',
+      about_p1:'Este catálogo es construido y mantenido por Atheon — uno de los productores fantasma del colectivo Vault. Todos los productores operan bajo aliases ficticios. Sin nombres reales, sin créditos. Solo música limpia y profesional lista para llevar tu nombre en cualquier plataforma.',
+      about_p2:'Cada producción es realizada en FL Studio o Ableton Live y entregada como un archivo <strong>.WAV</strong> sin comprimir, completamente mezclado y masterizado. Listo para publicar.',
+      about_s1:'Tracks Disponibles',about_s2:'Géneros',about_s3:'Tiempo de Respuesta',about_s4:'Entrega',
+      about_d1t:'Entregado como .WAV',about_d1b:'Sin comprimir, estéreo 24 bits. Mezclado y masterizado, listo para subir.',
+      about_d2t:'Anonimato Total',about_d2b:'Todos los productores usan identidades ficticias. Ningún nombre real es revelado en ningún momento.',
+      about_d3t:'Precios por Propuesta',about_d3b:'Envía tu oferta. El precio se adapta al tipo de licencia, exclusividad y uso previsto.',
+      lc_excl_lbl:'Exclusivo',lc_excl_title:'Derechos Completos',
+      lc_non_lbl:'No Exclusivo',lc_non_title:'Derechos Compartidos',
+      footer_note:'Todos los tracks entregados como .WAV · Mezclados y Masterizados',
+      bpm:'BPM',key_lbl:'Tono',dur:'Duración',
+      offer_btn:'Hacer Oferta →',sold_strip:'Vendido',sold_btn:'Agotado',release_btn:'Hacer Oferta →',
+      modal_close:'✕ Cerrar',modal_eyebrow:'Hacer una Oferta',
+      modal_name_lbl:'Nombre de Artista / Productor',modal_name_ph:'Tu nombre artístico',
+      modal_email_lbl:'Correo Electrónico',modal_email_ph:'tu@correo.com',
+      modal_license_lbl:'Tipo de Licencia',
+      modal_excl:'Exclusivo — Derechos completos, eliminado del catálogo',
+      modal_nonexcl:'No Exclusivo — Múltiples compradores permitidos',
+      modal_msg_lbl:'Tu Oferta + Detalles del Proyecto',modal_msg_ph:'$___ — Describe tu proyecto, planes de lanzamiento, sello...',
+      modal_note:'Propuestas revisadas en 48 horas. Archivos entregados como .WAV sin comprimir. Los tratos exclusivos incluyen transferencia total de derechos.',
+      modal_submit:'Enviar Propuesta →',
+      alert_fill:'Por favor completa todos los campos.',ll_excl:'Licencia Exclusiva',ll_non:'Licencia No Exclusiva',
+    },
+    pt:{
+      nav_offer:'Fazer uma Oferta',
+      catalog_label:'Tracks Disponíveis',catalog_title:'Catálogo',filter_all:'Todos',
+      releases_label:'Projetos Completos',releases_title:'EPs & Álbuns',
+      bio_label:'Bio',
+      bio_p1:'Atheon é um produtor ghost e desenvolvedor de software com mais de cinco anos dedicados à música eletrônica. Moldado pela mecânica crua do Techno e seus muitos subgêneros — da escuridão industrial à profundidade melódica, das progressões hipnóticas à brutalidade de horário nobre — cada track é um estudo em precisão e sentimento.',
+      bio_p2:'Programador por profissão, Atheon aplica o mesmo pensamento sistêmico que percorre o código à produção musical: cada elemento tem uma função, nada é arbitrário, e a arquitetura por baixo do som é tão deliberada quanto o que você ouve. FL Studio e Ableton Live são as ferramentas. A arte está em como são usadas.',
+      bio_p3:'O alias foi criado para o anonimato. Nenhum nome real aparece aqui. Parte do coletivo Vault — um grupo de produtores que operam sob o mesmo princípio: nomes fictícios, trabalho real. Todas as produções entregues exclusivamente como arquivos <strong>.WAV</strong> sem compressão, mixados e masterizados profissionalmente.',
+      bio_stat_yrs:'Anos Produzindo',bio_stat_tracks:'Tracks Disponíveis',bio_stat_fmt:'Formato de Entrega',bio_stat_resp:'Tempo de Resposta',
+      bio_quote:'Por trás da música,<br>não há rosto.<br>Só o som.',
+      about_label:'O Serviço',
+      about_title:'O trabalho é nosso.<br><em>O crédito</em><br>é seu.',
+      about_p1:'Este catálogo é construído e mantido por Atheon — um dos produtores ghost do coletivo Vault. Todos os produtores operam sob aliases fictícios. Sem nomes reais, sem créditos. Apenas música limpa e profissional pronta para levar seu nome em qualquer plataforma.',
+      about_p2:'Cada produção é feita no FL Studio ou Ableton Live e entregue como um arquivo <strong>.WAV</strong> sem compressão, totalmente mixado e masterizado. Pronto para publicar.',
+      about_s1:'Tracks Disponíveis',about_s2:'Gêneros',about_s3:'Tempo de Resposta',about_s4:'Entrega',
+      about_d1t:'Entregue como .WAV',about_d1b:'Sem compressão, estéreo 24 bits. Mixado e masterizado, pronto para upload.',
+      about_d2t:'Anonimato Total',about_d2b:'Todos os produtores usam identidades fictícias. Nenhum nome real é revelado em nenhum momento.',
+      about_d3t:'Preços por Proposta',about_d3b:'Envie sua oferta. O preço se adapta ao tipo de licença, exclusividade e uso pretendido.',
+      lc_excl_lbl:'Exclusivo',lc_excl_title:'Direitos Completos',
+      lc_non_lbl:'Não Exclusivo',lc_non_title:'Direitos Compartilhados',
+      footer_note:'Todos os tracks entregues como .WAV · Mixados e Masterizados',
+      bpm:'BPM',key_lbl:'Tom',dur:'Duração',
+      offer_btn:'Fazer Oferta →',sold_strip:'Vendido',sold_btn:'Esgotado',release_btn:'Fazer Oferta →',
+      modal_close:'✕ Fechar',modal_eyebrow:'Fazer uma Oferta',
+      modal_name_lbl:'Nome do Artista / Produtor',modal_name_ph:'Seu nome artístico',
+      modal_email_lbl:'E-mail',modal_email_ph:'seu@email.com',
+      modal_license_lbl:'Tipo de Licença',
+      modal_excl:'Exclusivo — Direitos completos, removido do catálogo',
+      modal_nonexcl:'Não Exclusivo — Múltiplos compradores permitidos',
+      modal_msg_lbl:'Sua Oferta + Detalhes do Projeto',modal_msg_ph:'$___ — Descreva seu projeto, planos de lançamento, label...',
+      modal_note:'Propostas revisadas em 48 horas. Arquivos entregues como .WAV sem compressão. Acordos exclusivos incluem transferência total de direitos.',
+      modal_submit:'Enviar Proposta →',
+      alert_fill:'Por favor, preencha todos os campos.',ll_excl:'Licença Exclusiva',ll_non:'Licença Não Exclusiva',
+    }
+  };
+
+  function setLang(lang){
+    localStorage.setItem('vgp-lang',lang);document.documentElement.lang=lang;
+    const t=TRANS[lang]||TRANS.en;
+    const qs=(sel,fn)=>{const el=document.querySelector(sel);if(el)fn(el)};
+    const qsa=(sel,fn)=>document.querySelectorAll(sel).forEach(fn);
+    qs('nav .nav-cta',el=>el.textContent=t.nav_offer);
+    const lbls=document.querySelectorAll('.section-label');
+    const lblKeys=['catalog_label','releases_label','bio_label','about_label'];
+    lbls.forEach((el,i)=>{if(t[lblKeys[i]])el.textContent=t[lblKeys[i]]});
+    const titles=document.querySelectorAll('.section-title');
+    if(titles[0])titles[0].textContent=t.catalog_title;
+    if(titles[1])titles[1].textContent=t.releases_title;
+    qs('.filter-btn[data-filter="all"]',el=>el.textContent=t.filter_all);
+    qs('.bio-quote',el=>el.innerHTML=t.bio_quote);
+    qsa('.bio-text',(el,i)=>{const k=`bio_p${i+1}`;if(t[k])el.innerHTML=t[k]});
+    const bsl=document.querySelectorAll('.bio-stat-l');
+    ['bio_stat_yrs','bio_stat_tracks','bio_stat_fmt','bio_stat_resp'].forEach((k,i)=>{if(bsl[i]&&t[k])bsl[i].textContent=t[k]});
+    qs('.about-title',el=>el.innerHTML=t.about_title);
+    qsa('.about-text',(el,i)=>{const k=`about_p${i+1}`;if(t[k])el.innerHTML=t[k]});
+    const asl=document.querySelectorAll('.stat-l');
+    ['about_s1','about_s2','about_s3','about_s4'].forEach((k,i)=>{if(asl[i]&&t[k])asl[i].textContent=t[k]});
+    const adl=document.querySelectorAll('.about-detail-text strong');
+    ['about_d1t','about_d2t','about_d3t'].forEach((k,i)=>{if(adl[i]&&t[k])adl[i].textContent=t[k]});
+    const adb=document.querySelectorAll('.about-detail-text');
+    if(adb[0])adb[0].lastChild.textContent=t.about_d1b||'';
+    if(adb[1])adb[1].lastChild.textContent=t.about_d2b||'';
+    if(adb[2])adb[2].lastChild.textContent=t.about_d3b||'';
+    const lclbls=document.querySelectorAll('.lc-label');
+    if(lclbls[0])lclbls[0].textContent=t.lc_excl_lbl;if(lclbls[1])lclbls[1].textContent=t.lc_non_lbl;
+    const lctitles=document.querySelectorAll('.lc-title');
+    if(lctitles[0])lctitles[0].textContent=t.lc_excl_title;if(lctitles[1])lctitles[1].textContent=t.lc_non_title;
+    qs('.footer-note',el=>el.textContent=t.footer_note);
+    qs('#modalClose',el=>el.textContent=t.modal_close);
+    qs('.modal-eyebrow',el=>el.textContent=t.modal_eyebrow);
+    const flbls=document.querySelectorAll('.form-lbl');
+    ['modal_name_lbl','modal_email_lbl','modal_license_lbl','modal_msg_lbl'].forEach((k,i)=>{if(flbls[i]&&t[k])flbls[i].textContent=t[k]});
+    qs('#fName',el=>el.placeholder=t.modal_name_ph);
+    qs('#fEmail',el=>el.placeholder=t.modal_email_ph);
+    qs('#fMessage',el=>el.placeholder=t.modal_msg_ph);
+    const opts=document.querySelectorAll('#fLicense option');
+    if(opts[0])opts[0].textContent=t.modal_excl;if(opts[1])opts[1].textContent=t.modal_nonexcl;
+    qs('.modal-note',el=>el.textContent=t.modal_note);
+    qs('#btnSubmit',el=>el.textContent=t.modal_submit);
+    qsa('.lang-btn',b=>b.classList.toggle('active',b.dataset.lang===lang));
+    render(_filter);renderReleases();
+  }
+  document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+  setLang(getLang());
+</script>
+</body>
+</html>

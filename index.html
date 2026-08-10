@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vault Ghost Production</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000; --surface: #060606; --surface-2: #0b0b0b;
+      --border: rgba(255,255,255,0.055); --border-h: rgba(255,255,255,0.11);
+      --text: #f0ede8; --text-read: #b8b4ae; --text-dim: #5a5a5a; --text-faint: #222;
+      --red: #b52a1e; --red-bright: #e03322; --red-glow: rgba(181,42,30,0.14); --red-border: rgba(181,42,30,0.35);
+      --c-techno:#cc3333; --c-melodic:#4477cc; --c-progressive:#33aaaa; --c-deep:#9944cc; --c-ambient:#44aa77;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;font-size:14px}
+    body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:400;line-height:1.6;overflow-x:hidden}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9000;opacity:0.028;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E")}
+    ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:var(--red)}
+
+    /* HEADER */
+    header{position:fixed;inset:0 0 auto 0;z-index:300;height:64px;padding:0 52px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.28em;color:var(--text);text-decoration:none;transition:color 0.2s}
+    .logo:hover{color:var(--red-bright)}
+    .logo span{color:var(--red)}
+    nav{display:flex;gap:28px;align-items:center}
+    nav a{font-family:'Rajdhani',sans-serif;font-weight:500;font-size:11px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color 0.2s}
+    nav a:hover{color:var(--text)}
+    nav a.active{color:var(--text)}
+    .nav-cta{color:var(--red-bright)!important;border:1px solid var(--red-border);padding:7px 20px;transition:background 0.2s,color 0.2s!important}
+    .nav-cta:hover{background:var(--red-glow)!important}
+    .lang-switch{display:flex;align-items:center;gap:5px;margin-left:8px;padding-left:20px;border-left:1px solid var(--border)}
+    .lang-btn{background:none;border:none;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:0.18em;color:var(--text-dim);cursor:pointer;padding:0;transition:color 0.2s;text-transform:uppercase}
+    .lang-btn:hover{color:var(--text)}
+    .lang-btn.active{color:var(--red-bright)}
+    .lang-sep{color:var(--text-faint);font-size:10px}
+
+    /* VAULT HERO */
+    .vault-hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .vault-hero::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:900px;height:900px;background:radial-gradient(ellipse,rgba(140,20,10,0.18) 0%,transparent 60%);pointer-events:none;z-index:0}
+    .vh-photos{position:absolute;inset:0;z-index:1}
+    .vh-photo{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center}
+    .vh-photo-left{left:-2%;width:38%}
+    .vh-photo-center{left:50%;transform:translateX(-50%);width:46%}
+    .vh-photo-right{right:-2%;width:38%}
+    .vh-photo img{width:100%;height:auto;max-height:88vh;object-fit:contain;object-position:bottom;mix-blend-mode:screen;filter:brightness(0.82) contrast(1.1)}
+    .vh-photo-left img,.vh-photo-right img{filter:brightness(0.55) contrast(1.05);max-height:76vh}
+    .vh-photo::after{content:'';position:absolute;bottom:0;left:0;right:0;height:180px;background:linear-gradient(transparent,#000);pointer-events:none}
+    .vh-content{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px;margin-top:-40px}
+    .vh-eyebrow{font-size:9px;letter-spacing:0.5em;text-transform:uppercase;color:var(--red);font-weight:600;animation:fadeUp 0.6s ease both 0.2s}
+    .vh-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(100px,26vw,400px);letter-spacing:0.1em;color:rgba(240,237,232,0.9);line-height:0.82;animation:heroFade 0.9s ease both 0.05s}
+    .vh-sub{font-family:'Bebas Neue',sans-serif;font-size:clamp(14px,2.8vw,36px);letter-spacing:0.55em;color:var(--text-dim);animation:fadeUp 0.7s ease both 0.3s}
+    .vh-tagline{font-size:12px;color:var(--text-read);letter-spacing:0.06em;font-weight:400;max-width:400px;line-height:1.8;animation:fadeUp 0.7s ease both 0.45s}
+    .vh-actions{display:flex;gap:10px;margin-top:8px;animation:fadeUp 0.7s ease both 0.6s}
+    .btn-primary{padding:12px 30px;background:var(--red);border:none;color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:background 0.2s;display:inline-block}
+    .btn-primary:hover{background:var(--red-bright)}
+    .btn-outline{padding:12px 30px;background:transparent;border:1px solid var(--border-h);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all 0.2s;display:inline-block}
+    .btn-outline:hover{border-color:var(--text);background:rgba(255,255,255,0.04)}
+    .scroll-ind{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px;cursor:pointer;animation:fadeUp 0.8s ease both 0.9s}
+    .scroll-ind-text{font-size:8px;letter-spacing:0.35em;text-transform:uppercase;color:var(--text-faint)}
+    .scroll-ind-line{width:1px;height:48px;background:linear-gradient(to bottom,var(--red),transparent);animation:scrollLine 2.2s ease-in-out infinite}
+    @keyframes scrollLine{0%{transform:scaleY(0);transform-origin:top;opacity:1}50%{transform:scaleY(1);transform-origin:top;opacity:1}51%{transform:scaleY(1);transform-origin:bottom;opacity:1}100%{transform:scaleY(0);transform-origin:bottom;opacity:0}}
+
+    /* SHARED */
+    .section-label{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--red);margin-bottom:10px;display:flex;align-items:center;gap:12px;font-weight:600}
+    .section-label::before{content:'';display:block;width:28px;height:1px;background:var(--red)}
+    .section-title{font-family:'Bebas Neue',sans-serif;font-size:56px;letter-spacing:0.08em;color:var(--text);line-height:1}
+
+    /* SERVICE */
+    .service{background:var(--surface);position:relative;padding:110px 52px 120px}
+    .service::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red-border),transparent)}
+    .service-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1.55fr;gap:100px;align-items:start}
+    .service-headline{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,6vw,82px);letter-spacing:0.06em;line-height:0.92;color:var(--text);margin-bottom:32px}
+    .service-headline em{font-style:normal;color:var(--red-bright)}
+    .service-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:44px}
+    .service-stat{background:var(--bg);padding:20px 22px}
+    .stat-n{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:0.08em;color:var(--text);line-height:1}
+    .stat-l{font-size:12px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-read);font-weight:600;margin-top:4px}
+    .service-text{font-size:13px;color:var(--text-read);line-height:1.88;margin-bottom:18px;font-weight:400}
+    .service-detail{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+    .service-detail:last-of-type{border-bottom:none}
+    .service-detail-icon{width:22px;height:22px;border:1px solid var(--red-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+    .service-detail-icon svg{width:10px;height:10px;fill:none;stroke:var(--red);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+    .service-detail-text{font-size:12px;color:var(--text-read);font-weight:500;line-height:1.6}
+    .service-detail-text strong{display:block;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text);margin-bottom:2px;font-weight:700}
+
+    /* ROSTER */
+    .roster{background:var(--bg);position:relative;padding:110px 52px 130px}
+    .roster::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-h),transparent)}
+    .roster-inner{max-width:1300px;margin:0 auto}
+    .roster-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:64px}
+    .artist-card{background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:520px;text-decoration:none}
+    .artist-card-photo{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;z-index:1}
+    .artist-card-photo img{height:100%;width:auto;mix-blend-mode:screen;filter:brightness(0.75) contrast(1.08);transition:transform 0.55s cubic-bezier(0.22,1,0.36,1),filter 0.4s}
+    .artist-card:hover .artist-card-photo img{transform:scale(1.05);filter:brightness(0.9) contrast(1.08)}
+    .artist-card-grad{position:absolute;bottom:0;left:0;right:0;height:72%;background:linear-gradient(transparent,rgba(0,0,0,0.88) 55%,#000 100%);z-index:2}
+    .artist-card-body{position:relative;z-index:3;padding:24px 28px 28px}
+    .artist-card-eyebrow{font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:6px}
+    .artist-card-name{font-family:'Bebas Neue',sans-serif;font-size:52px;letter-spacing:0.1em;color:var(--text);line-height:1;margin-bottom:10px;transition:color 0.2s}
+    .artist-card:hover .artist-card-name{color:var(--red-bright)}
+    .artist-card-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:18px}
+    .artist-card-tag{font-size:8px;letter-spacing:0.2em;text-transform:uppercase;padding:3px 9px;border:1px solid var(--border-h);color:var(--text-dim);font-weight:600}
+    .artist-card-link{display:inline-block;padding:9px 22px;border:1px solid var(--red-border);color:var(--red-bright);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;text-decoration:none;transition:all 0.2s}
+    .artist-card:hover .artist-card-link{background:var(--red-glow);border-color:var(--red-bright)}
+
+    /* HOT PICKS */
+    .hot-picks{background:var(--surface);position:relative;padding:110px 52px 130px}
+    .hot-picks::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red-border),transparent)}
+    .hot-picks-inner{max-width:1300px;margin:0 auto}
+    .artist-block{margin-top:72px}
+    .artist-block-header{display:flex;align-items:baseline;gap:20px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+    .artist-block-name{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:0.1em;color:var(--text);text-decoration:none;transition:color 0.2s;line-height:1}
+    .artist-block-name:hover{color:var(--red-bright)}
+    .artist-block-divider{flex:1;height:1px;background:var(--border);margin-bottom:6px}
+    .artist-block-see{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-dim);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;transition:color 0.2s,border-color 0.2s}
+    .artist-block-see:hover{color:var(--red-bright);border-color:var(--red-bright)}
+    .pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+    .pick-card{background:var(--bg);padding:28px;position:relative;transition:background 0.3s;animation:fadeUp 0.5s ease both;display:flex;flex-direction:column}
+    .pick-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gc,var(--red));transform:scaleX(0);transform-origin:left;transition:transform 0.35s cubic-bezier(0.22,1,0.36,1)}
+    .pick-card:hover{background:var(--surface-2)}
+    .pick-card:hover::before{transform:scaleX(1)}
+    .pick-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .pick-num{font-size:11px;letter-spacing:0.2em;color:var(--text-dim);font-weight:600}
+    .pick-genre{font-size:8px;letter-spacing:0.22em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--gc,var(--red));color:var(--gc,var(--red));font-weight:600}
+    .pick-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:14px}
+    .pick-specs{display:flex;gap:22px;margin-bottom:14px}
+    .pick-spec-lbl{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:var(--text-dim);margin-bottom:3px;font-weight:600}
+    .pick-spec-val{font-size:12px;color:var(--text-read);font-weight:500}
+    .pick-sep{height:1px;background:var(--border);margin-bottom:14px}
+    .pick-desc{font-size:11px;color:var(--text-read);line-height:1.75;margin-bottom:18px;flex:1}
+    .pick-btn{display:flex;align-items:center;justify-content:center;width:100%;height:38px;background:transparent;border:1px solid var(--border-h);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:10px;letter-spacing:0.22em;text-transform:uppercase;cursor:pointer;transition:all 0.22s;text-decoration:none}
+    .pick-btn:hover{background:var(--text);color:#000;border-color:var(--text)}
+
+    /* WANNA JOIN */
+    .join{background:var(--bg);position:relative;padding:110px 52px 130px}
+    .join::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--border-h),transparent)}
+    .join-inner{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:1fr 1.4fr;gap:100px;align-items:start}
+    .join-headline{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,8vw,110px);letter-spacing:0.06em;line-height:0.9;color:var(--text);margin-bottom:24px}
+    .join-text{font-size:13px;color:var(--text-read);line-height:1.88;margin-bottom:32px;font-weight:400}
+    .btn-join{display:inline-block;padding:13px 36px;background:var(--red);color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:10px;letter-spacing:0.28em;text-transform:uppercase;text-decoration:none;transition:background 0.2s}
+    .btn-join:hover{background:var(--red-bright)}
+    .join-cols{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+    .join-col{background:var(--surface);padding:28px 24px}
+    .join-col-label{font-size:9px;letter-spacing:0.35em;text-transform:uppercase;color:var(--red);font-weight:600;margin-bottom:16px}
+    .join-col-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:0.1em;color:var(--text);margin-bottom:18px}
+    .join-list{list-style:none}
+    .join-list li{font-size:12px;color:var(--text-read);font-weight:500;padding:8px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:10px;line-height:1.55}
+    .join-list li:last-child{border-bottom:none}
+    .join-list li::before{content:'—';color:var(--text-faint);flex-shrink:0;margin-top:1px}
+
+    /* FOOTER */
+    footer{background:var(--bg);border-top:1px solid var(--border);padding:36px 52px;display:flex;align-items:center;justify-content:space-between}
+    .footer-wordmark{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:0.3em;color:var(--text-dim)}
+    .footer-note{font-size:11px;letter-spacing:0.15em;color:var(--text-dim);font-weight:500}
+
+    /* MODAL */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:800;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.28s}
+    .modal-overlay.open{opacity:1;pointer-events:all}
+    .modal{background:var(--surface);border:1px solid var(--border-h);border-top:2px solid var(--red);max-width:520px;width:100%;padding:48px 44px;position:relative;transform:translateY(18px);transition:transform 0.3s cubic-bezier(0.22,1,0.36,1)}
+    .modal-overlay.open .modal{transform:translateY(0)}
+    .modal-close{position:absolute;top:18px;right:20px;background:none;border:none;color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:600;letter-spacing:0.15em;cursor:pointer;transition:color 0.2s;text-transform:uppercase}
+    .modal-close:hover{color:var(--text)}
+    .modal-eyebrow{font-size:10px;letter-spacing:0.4em;text-transform:uppercase;color:var(--red-bright);margin-bottom:10px;font-weight:600}
+    .modal h2{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:0.06em;line-height:1;color:var(--text);margin-bottom:6px}
+    .modal-track-meta{font-size:12px;color:var(--text-dim);margin-bottom:32px;padding-bottom:28px;border-bottom:1px solid var(--border);font-weight:500;letter-spacing:0.06em}
+    .form-row{margin-bottom:18px}
+    .form-lbl{display:block;font-size:11px;letter-spacing:0.25em;text-transform:uppercase;color:var(--text-dim);margin-bottom:7px;font-weight:600}
+    .form-input,.form-select,.form-textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Rajdhani',sans-serif;font-weight:500;font-size:13px;padding:10px 14px;outline:none;transition:border-color 0.2s;resize:none;-webkit-appearance:none}
+    .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--red)}
+    .form-textarea{height:88px}
+    .select-wrap{position:relative}
+    .select-wrap::after{content:'↓';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--text-dim);pointer-events:none;font-size:13px}
+    .modal-note{font-size:11px;color:var(--text-dim);line-height:1.8;margin-bottom:24px;border-left:2px solid var(--border);padding-left:14px;font-weight:500}
+    .btn-submit{width:100%;height:48px;background:var(--red);border:none;color:#fff;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:11px;letter-spacing:0.28em;text-transform:uppercase;cursor:pointer;transition:background 0.2s}
+    .btn-submit:hover{background:var(--red-bright)}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes heroFade{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(max-width:960px){
+      header{padding:0 28px}
+      nav a:not(.nav-cta){display:none}
+      .vh-photo-left,.vh-photo-right{display:none}
+      .vh-photo-center{width:80%}
+      .service{padding:80px 28px 90px}.service-inner{grid-template-columns:1fr;gap:48px}
+      .roster{padding:80px 28px 90px}.roster-grid{grid-template-columns:1fr}
+      .artist-card{min-height:420px}
+      .hot-picks{padding:80px 28px 90px}.pick-grid{grid-template-columns:1fr}
+      .join{padding:80px 28px 90px}.join-inner{grid-template-columns:1fr;gap:48px}
+      footer{flex-direction:column;gap:12px;padding:28px;text-align:center}
+      .modal{padding:36px 24px}
+    }
+    @media(max-width:600px){.join-cols{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">VAULT<span>.</span></a>
+  <nav>
+    <a href="atheon.html">Atheon</a>
+    <a href="crota.html">Crota</a>
+    <a href="oryx.html">Oryx</a>
+    <a href="mailto:YOUR_EMAIL@email.com" class="nav-cta" data-i18n="nav_offer">Make an Offer</a>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="en">EN</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" data-lang="es">ES</button>
+      <span class="lang-sep">·</span>
+      <button class="lang-btn" data-lang="pt">PT</button>
+    </div>
+  </nav>
+</header>
+
+<section class="vault-hero">
+  <div class="vh-photos">
+    <div class="vh-photo vh-photo-left"><img src="./crota.png" alt="Crota" draggable="false"></div>
+    <div class="vh-photo vh-photo-center"><img src="./atheon.png" alt="Atheon" draggable="false"></div>
+    <div class="vh-photo vh-photo-right"><img src="./oryx.png" alt="Oryx" draggable="false"></div>
+  </div>
+  <div class="vh-content">
+    <div class="vh-eyebrow" data-i18n="hero_eyebrow">Ghost Production Collective</div>
+    <h1 class="vh-title">VAULT</h1>
+    <div class="vh-sub" data-i18n="hero_sub">Ghost Production</div>
+    <p class="vh-tagline" data-i18n="hero_tagline">Exclusive electronic music. Anonymous producers. Your name on the record.</p>
+    <div class="vh-actions">
+      <a href="#roster" class="btn-primary" data-i18n="hero_cta1">Meet the Artists</a>
+      <a href="#hot-picks" class="btn-outline" data-i18n="hero_cta2">Hot Picks</a>
+    </div>
+  </div>
+  <div class="scroll-ind" onclick="document.getElementById('service').scrollIntoView({behavior:'smooth'})">
+    <div class="scroll-ind-line"></div>
+    <div class="scroll-ind-text" data-i18n="hero_scroll">Explore</div>
+  </div>
+</section>
+
+<section class="service" id="service">
+  <div class="service-inner">
+    <div>
+      <p class="section-label"><span data-i18n="svc_label">The Service</span></p>
+      <h2 class="service-headline" data-i18n-html="svc_headline">The work<br>is <em>ours.</em><br>The credit<br>is <em>yours.</em></h2>
+      <div class="service-stat-grid">
+        <div class="service-stat"><div class="stat-n">3</div><div class="stat-l" data-i18n="svc_s1">Producers</div></div>
+        <div class="service-stat"><div class="stat-n">21</div><div class="stat-l" data-i18n="svc_s2">Available Tracks</div></div>
+        <div class="service-stat"><div class="stat-n">WAV</div><div class="stat-l" data-i18n="svc_s3">Delivery Format</div></div>
+        <div class="service-stat"><div class="stat-n">48h</div><div class="stat-l" data-i18n="svc_s4">Response Time</div></div>
+      </div>
+    </div>
+    <div>
+      <p class="service-text" data-i18n="svc_p1">Ghost production is simple: we make the music, you release it. No credits, no royalty claims, no questions. The track leaves this catalog under your name and never comes back. That is the deal — and it has been the deal since the beginning.</p>
+      <p class="service-text" data-i18n="svc_p2">Vault is a collective of electronic music producers, each operating under a fictional alias. We produce across a wide range of genres — from peak-hour Techno and Industrial to Melodic, Progressive, Deep House, and Ambient. Every producer brings a distinct sound and a distinct reason to stay anonymous.</p>
+      <div class="service-detail">
+        <div class="service-detail-icon"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+        <div class="service-detail-text"><strong data-i18n="svc_d1t">Delivered as .WAV</strong><span data-i18n="svc_d1b">Uncompressed, 24-bit stereo. Fully mixed and mastered. Upload it exactly as received.</span></div>
+      </div>
+      <div class="service-detail">
+        <div class="service-detail-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <div class="service-detail-text"><strong data-i18n="svc_d2t">Full Anonymity</strong><span data-i18n="svc_d2b">All producers use fictional identities. No real names, no public faces, no trace back to us.</span></div>
+      </div>
+      <div class="service-detail">
+        <div class="service-detail-icon"><svg viewBox="0 0 24 24"><path d="M20 12V22H4V12"/><path d="M22 7H2v5h20V7z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/></svg></div>
+        <div class="service-detail-text"><strong data-i18n="svc_d3t">Exclusive or Non-Exclusive</strong><span data-i18n="svc_d3b">Exclusive deals remove the track permanently and transfer all rights to you. Non-exclusive allows multiple buyers at a lower price point.</span></div>
+      </div>
+      <div class="service-detail">
+        <div class="service-detail-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+        <div class="service-detail-text"><strong data-i18n="svc_d4t">Proposal-Based Pricing</strong><span data-i18n="svc_d4b">Send your offer by email. Pricing adapts to licensing type, intended use, and exclusivity. We respond within 48 hours.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="roster" id="roster">
+  <div class="roster-inner">
+    <p class="section-label"><span data-i18n="roster_label">The Collective</span></p>
+    <h2 class="section-title" data-i18n="roster_title">Artist Roster</h2>
+    <div class="roster-grid">
+      <a class="artist-card" href="atheon.html">
+        <div class="artist-card-photo"><img src="./atheon.png" alt="Atheon" draggable="false"></div>
+        <div class="artist-card-grad"></div>
+        <div class="artist-card-body">
+          <div class="artist-card-eyebrow" data-i18n="roster_eyebrow">Ghost Producer</div>
+          <div class="artist-card-name">ATHEON</div>
+          <div class="artist-card-tags">
+            <span class="artist-card-tag">Techno</span><span class="artist-card-tag">Peak Time</span>
+            <span class="artist-card-tag">Melodic Techno</span><span class="artist-card-tag">Progressive</span>
+          </div>
+          <span class="artist-card-link" data-i18n="roster_link">View Catalog →</span>
+        </div>
+      </a>
+      <a class="artist-card" href="crota.html">
+        <div class="artist-card-photo"><img src="./crota.png" alt="Crota" draggable="false"></div>
+        <div class="artist-card-grad"></div>
+        <div class="artist-card-body">
+          <div class="artist-card-eyebrow" data-i18n="roster_eyebrow">Ghost Producer</div>
+          <div class="artist-card-name">CROTA</div>
+          <div class="artist-card-tags">
+            <span class="artist-card-tag">Techno</span><span class="artist-card-tag">Melodic Techno</span>
+            <span class="artist-card-tag">House</span>
+          </div>
+          <span class="artist-card-link" data-i18n="roster_link">View Catalog →</span>
+        </div>
+      </a>
+      <a class="artist-card" href="oryx.html">
+        <div class="artist-card-photo"><img src="./oryx.png" alt="Oryx" draggable="false"></div>
+        <div class="artist-card-grad"></div>
+        <div class="artist-card-body">
+          <div class="artist-card-eyebrow" data-i18n="roster_eyebrow">Ghost Producer</div>
+          <div class="artist-card-name">ORYX</div>
+          <div class="artist-card-tags">
+            <span class="artist-card-tag">House</span><span class="artist-card-tag">Melodic House</span>
+            <span class="artist-card-tag">Breakbeat</span><span class="artist-card-tag">Eletronic</span><span class="artist-card-tag">Techno</span>
+          </div>
+          <span class="artist-card-link" data-i18n="roster_link">View Catalog →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="hot-picks" id="hot-picks">
+  <div class="hot-picks-inner">
+    <p class="section-label"><span data-i18n="picks_label">Selected Tracks</span></p>
+    <h2 class="section-title" data-i18n="picks_title">Hot Picks</h2>
+    <div id="picksContainer"></div>
+  </div>
+</section>
+
+<section class="join" id="join">
+  <div class="join-inner">
+    <div>
+      <p class="section-label"><span data-i18n="join_label">For Producers</span></p>
+      <h2 class="join-headline" data-i18n="join_title">Wanna Join?</h2>
+      <p class="join-text" data-i18n="join_text">If you produce electronic music and want to sell your work anonymously, the Vault collective may be exactly what you need. We don't care about your name — only your sound.</p>
+      <a href="mailto:YOUR_EMAIL@email.com" class="btn-join" data-i18n="join_cta">Contact Us →</a>
+    </div>
+    <div class="join-cols" id="joinCols"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-wordmark">VAULT GHOST PRODUCTION</div>
+  <div class="footer-note" data-i18n="footer_note">All tracks delivered as .WAV · Mixed & Mastered · Anonymous Collective</div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" data-i18n="modal_close">✕ Close</button>
+    <p class="modal-eyebrow" data-i18n="modal_eyebrow">Make an Offer</p>
+    <h2 id="modalTitle">Track Title</h2>
+    <p class="modal-track-meta" id="modalMeta"></p>
+    <div class="form-row"><label class="form-lbl" for="fName" data-i18n="modal_name_lbl">Artist / Producer Name</label><input class="form-input" type="text" id="fName" data-i18n-ph="modal_name_ph" placeholder="Your artist name" autocomplete="name"></div>
+    <div class="form-row"><label class="form-lbl" for="fEmail" data-i18n="modal_email_lbl">Email</label><input class="form-input" type="email" id="fEmail" data-i18n-ph="modal_email_ph" placeholder="your@email.com" autocomplete="email"></div>
+    <div class="form-row"><label class="form-lbl" for="fLicense" data-i18n="modal_license_lbl">License Type</label><div class="select-wrap"><select class="form-select" id="fLicense"><option value="exclusive" data-i18n="modal_excl">Exclusive — Full rights, removed from catalog</option><option value="nonexclusive" data-i18n="modal_nonexcl">Non-Exclusive — Multiple buyers allowed</option></select></div></div>
+    <div class="form-row"><label class="form-lbl" for="fMessage" data-i18n="modal_msg_lbl">Your Offer + Project Details</label><textarea class="form-textarea" id="fMessage" data-i18n-ph="modal_msg_ph" placeholder="$___ — Describe your project, release plans, label..."></textarea></div>
+    <p class="modal-note" data-i18n="modal_note">Proposals reviewed within 48 hours. Files delivered as uncompressed .WAV. Exclusive deals include full rights transfer.</p>
+    <button class="btn-submit" id="btnSubmit" data-i18n="modal_submit">Send Proposal →</button>
+  </div>
+</div>
+
+<script>
+  const EMAIL = 'YOUR_EMAIL@email.com';
+
+  const TRANSLATIONS = {
+    en: {
+      nav_offer: 'Make an Offer',
+      hero_eyebrow: 'Ghost Production Collective',
+      hero_sub: 'Ghost Production',
+      hero_tagline: 'Exclusive electronic music. Anonymous producers. Your name on the record.',
+      hero_cta1: 'Meet the Artists',
+      hero_cta2: 'Hot Picks',
+      hero_scroll: 'Explore',
+      svc_label: 'The Service',
+      svc_headline: 'The work<br>is <em>ours.</em><br>The credit<br>is <em>yours.</em>',
+      svc_s1: 'Producers', svc_s2: 'Available Tracks', svc_s3: 'Delivery Format', svc_s4: 'Response Time',
+      svc_p1: "Ghost production is simple: we make the music, you release it. No credits, no royalty claims, no questions. The track leaves this catalog under your name and never comes back. That is the deal — and it has been the deal since the beginning.",
+      svc_p2: "Vault is a collective of electronic music producers, each operating under a fictional alias. We produce across a wide range of genres — from peak-hour Techno and Industrial to Melodic, Progressive, Deep House, and Ambient. Every producer brings a distinct sound and a distinct reason to stay anonymous.",
+      svc_d1t: 'Delivered as .WAV', svc_d1b: 'Uncompressed, 24-bit stereo. Fully mixed and mastered. Upload it exactly as received.',
+      svc_d2t: 'Full Anonymity', svc_d2b: 'All producers use fictional identities. No real names, no public faces, no trace back to us.',
+      svc_d3t: 'Exclusive or Non-Exclusive', svc_d3b: 'Exclusive deals remove the track permanently and transfer all rights to you. Non-exclusive allows multiple buyers at a lower price point.',
+      svc_d4t: 'Proposal-Based Pricing', svc_d4b: 'Send your offer by email. Pricing adapts to licensing type, intended use, and exclusivity. We respond within 48 hours.',
+      roster_label: 'The Collective', roster_title: 'Artist Roster', roster_eyebrow: 'Ghost Producer', roster_link: 'View Catalog →',
+      picks_label: 'Selected Tracks', picks_title: 'Hot Picks', picks_full: 'Full Catalog →', picks_btn: 'View Full Track →',
+      picks_bpm: 'BPM', picks_key: 'Key', picks_dur: 'Duration',
+      join_label: 'For Producers',
+      join_title: 'Wanna Join?',
+      join_text: "If you produce electronic music and want to sell your work anonymously, the Vault collective may be exactly what you need. We don't care about your name — only your sound.",
+      join_cta: 'Contact Us →',
+      join_col1_lbl: 'What We Look For',
+      join_col1: ['Release-ready productions in .WAV format', 'A consistent sound and a defined artistic direction', 'Willingness to operate under a fictional alias', 'Electronic music — Techno, House, Melodic, Industrial, Ambient, or adjacent'],
+      join_col2_lbl: 'What You Get',
+      join_col2: ['Your tracks listed in the Vault catalog under your alias', 'Full anonymity — no real name, no public face, ever', 'We handle all buyer communication and negotiations', 'Revenue from every sale, directly to you'],
+      footer_note: 'All tracks delivered as .WAV · Mixed & Mastered · Anonymous Collective',
+      modal_close: '✕ Close', modal_eyebrow: 'Make an Offer',
+      modal_name_lbl: 'Artist / Producer Name', modal_name_ph: 'Your artist name',
+      modal_email_lbl: 'Email', modal_email_ph: 'your@email.com',
+      modal_license_lbl: 'License Type',
+      modal_excl: 'Exclusive — Full rights, removed from catalog',
+      modal_nonexcl: 'Non-Exclusive — Multiple buyers allowed',
+      modal_msg_lbl: 'Your Offer + Project Details', modal_msg_ph: '$___ — Describe your project, release plans, label...',
+      modal_note: 'Proposals reviewed within 48 hours. Files delivered as uncompressed .WAV. Exclusive deals include full rights transfer.',
+      modal_submit: 'Send Proposal →',
+      alert_fill: 'Please fill in all fields.',
+      ll_excl: 'Exclusive License', ll_non: 'Non-Exclusive License'
+    },
+    es: {
+      nav_offer: 'Hacer una Oferta',
+      hero_eyebrow: 'Colectivo de Producción Fantasma',
+      hero_sub: 'Producción Fantasma',
+      hero_tagline: 'Música electrónica exclusiva. Productores anónimos. Tu nombre en el disco.',
+      hero_cta1: 'Conoce los Artistas',
+      hero_cta2: 'Destacados',
+      hero_scroll: 'Explorar',
+      svc_label: 'El Servicio',
+      svc_headline: 'El trabajo<br>es <em>nuestro.</em><br>El crédito<br>es <em>tuyo.</em>',
+      svc_s1: 'Productores', svc_s2: 'Tracks Disponibles', svc_s3: 'Formato de Entrega', svc_s4: 'Tiempo de Respuesta',
+      svc_p1: 'La producción fantasma es simple: nosotros hacemos la música, tú la publicas. Sin créditos, sin reclamos de regalías, sin preguntas. El track sale de este catálogo con tu nombre y no vuelve. Ese es el trato — y ha sido el trato desde el principio.',
+      svc_p2: 'Vault es un colectivo de productores de música electrónica, cada uno operando bajo un alias ficticio. Producimos en una amplia gama de géneros — desde Techno de hora pico e Industrial hasta Melódico, Progresivo, Deep House y Ambient. Cada productor trae un sonido distinto y una razón distinta para permanecer anónimo.',
+      svc_d1t: 'Entregado como .WAV', svc_d1b: 'Estéreo sin comprimir, 24 bits. Completamente mezclado y masterizado. Súbelo exactamente como lo recibes.',
+      svc_d2t: 'Anonimato Total', svc_d2b: 'Todos los productores usan identidades ficticias. Sin nombres reales, sin caras públicas, sin rastro hacia nosotros.',
+      svc_d3t: 'Exclusivo o No Exclusivo', svc_d3b: 'Los tratos exclusivos eliminan el track permanentemente y te transfieren todos los derechos. El no exclusivo permite múltiples compradores a un precio menor.',
+      svc_d4t: 'Precios por Propuesta', svc_d4b: 'Envía tu oferta por correo electrónico. El precio se adapta al tipo de licencia, uso previsto y exclusividad. Respondemos en 48 horas.',
+      roster_label: 'El Colectivo', roster_title: 'Artistas', roster_eyebrow: 'Productor Fantasma', roster_link: 'Ver Catálogo →',
+      picks_label: 'Tracks Seleccionados', picks_title: 'Destacados', picks_full: 'Catálogo Completo →', picks_btn: 'Ver Track Completo →',
+      picks_bpm: 'BPM', picks_key: 'Tono', picks_dur: 'Duración',
+      join_label: 'Para Productores',
+      join_title: '¿Quieres Unirte?',
+      join_text: 'Si produces música electrónica y quieres vender tu trabajo de forma anónima, el colectivo Vault puede ser exactamente lo que necesitas. No nos importa tu nombre — solo tu sonido.',
+      join_cta: 'Contáctanos →',
+      join_col1_lbl: 'Qué Buscamos',
+      join_col1: ['Producciones listas para lanzar en formato .WAV', 'Un sonido consistente y una dirección artística definida', 'Disposición para operar bajo un alias ficticio', 'Música electrónica — Techno, House, Melódico, Industrial, Ambient, o afines'],
+      join_col2_lbl: 'Qué Obtienes',
+      join_col2: ['Tus tracks en el catálogo de Vault bajo tu alias', 'Anonimato total — sin nombre real, sin cara pública, jamás', 'Nosotros manejamos toda la comunicación con compradores', 'Ingresos por cada venta, directamente a ti'],
+      footer_note: 'Todos los tracks entregados como .WAV · Mezclados y Masterizados · Colectivo Anónimo',
+      modal_close: '✕ Cerrar', modal_eyebrow: 'Hacer una Oferta',
+      modal_name_lbl: 'Nombre de Artista / Productor', modal_name_ph: 'Tu nombre artístico',
+      modal_email_lbl: 'Correo Electrónico', modal_email_ph: 'tu@correo.com',
+      modal_license_lbl: 'Tipo de Licencia',
+      modal_excl: 'Exclusivo — Derechos completos, eliminado del catálogo',
+      modal_nonexcl: 'No Exclusivo — Múltiples compradores permitidos',
+      modal_msg_lbl: 'Tu Oferta + Detalles del Proyecto', modal_msg_ph: '$___ — Describe tu proyecto, planes de lanzamiento, sello...',
+      modal_note: 'Propuestas revisadas en 48 horas. Archivos entregados como .WAV sin comprimir. Los tratos exclusivos incluyen transferencia total de derechos.',
+      modal_submit: 'Enviar Propuesta →',
+      alert_fill: 'Por favor completa todos los campos.',
+      ll_excl: 'Licencia Exclusiva', ll_non: 'Licencia No Exclusiva'
+    },
+    pt: {
+      nav_offer: 'Fazer uma Oferta',
+      hero_eyebrow: 'Coletivo de Produção Ghost',
+      hero_sub: 'Produção Ghost',
+      hero_tagline: 'Música eletrônica exclusiva. Produtores anônimos. Seu nome no disco.',
+      hero_cta1: 'Conheça os Artistas',
+      hero_cta2: 'Destaques',
+      hero_scroll: 'Explorar',
+      svc_label: 'O Serviço',
+      svc_headline: 'O trabalho<br>é <em>nosso.</em><br>O crédito<br>é <em>seu.</em>',
+      svc_s1: 'Produtores', svc_s2: 'Tracks Disponíveis', svc_s3: 'Formato de Entrega', svc_s4: 'Tempo de Resposta',
+      svc_p1: 'Ghost production é simples: nós fazemos a música, você lança. Sem créditos, sem royalties, sem perguntas. O track sai deste catálogo com seu nome e não volta. Esse é o acordo — e tem sido o acordo desde o início.',
+      svc_p2: 'Vault é um coletivo de produtores de música eletrônica, cada um operando sob um alias fictício. Produzimos em uma ampla gama de gêneros — de Techno e Industrial de horário nobre a Melódico, Progressivo, Deep House e Ambient. Cada produtor traz um som distinto e um motivo distinto para permanecer anônimo.',
+      svc_d1t: 'Entregue em .WAV', svc_d1b: 'Estéreo sem compressão, 24 bits. Totalmente mixado e masterizado. Faça upload exatamente como recebido.',
+      svc_d2t: 'Anonimato Total', svc_d2b: 'Todos os produtores usam identidades fictícias. Sem nomes reais, sem rostos públicos, sem rastro até nós.',
+      svc_d3t: 'Exclusivo ou Não Exclusivo', svc_d3b: 'Acordos exclusivos removem o track permanentemente e transferem todos os direitos para você. Não exclusivo permite múltiplos compradores a um preço menor.',
+      svc_d4t: 'Preços por Proposta', svc_d4b: 'Envie sua oferta por e-mail. O preço se adapta ao tipo de licença, uso pretendido e exclusividade. Respondemos em 48 horas.',
+      roster_label: 'O Coletivo', roster_title: 'Artistas', roster_eyebrow: 'Produtor Ghost', roster_link: 'Ver Catálogo →',
+      picks_label: 'Tracks Selecionados', picks_title: 'Destaques', picks_full: 'Catálogo Completo →', picks_btn: 'Ver Track Completo →',
+      picks_bpm: 'BPM', picks_key: 'Tom', picks_dur: 'Duração',
+      join_label: 'Para Produtores',
+      join_title: 'Quer Entrar?',
+      join_text: 'Se você produz música eletrônica e quer vender seu trabalho de forma anônima, o coletivo Vault pode ser exatamente o que você precisa. Não nos importa seu nome — só o seu som.',
+      join_cta: 'Entre em Contato →',
+      join_col1_lbl: 'O Que Buscamos',
+      join_col1: ['Produções prontas para lançamento em formato .WAV', 'Um som consistente e uma direção artística definida', 'Disposição para operar sob um alias fictício', 'Música eletrônica — Techno, House, Melódico, Industrial, Ambient ou similares'],
+      join_col2_lbl: 'O Que Você Ganha',
+      join_col2: ['Seus tracks no catálogo Vault sob seu alias', 'Anonimato total — sem nome real, sem rosto público, jamais', 'Nós cuidamos de toda a comunicação com compradores', 'Receita de cada venda, diretamente para você'],
+      footer_note: 'Todos os tracks entregues como .WAV · Mixados e Masterizados · Coletivo Anônimo',
+      modal_close: '✕ Fechar', modal_eyebrow: 'Fazer uma Oferta',
+      modal_name_lbl: 'Nome do Artista / Produtor', modal_name_ph: 'Seu nome artístico',
+      modal_email_lbl: 'E-mail', modal_email_ph: 'seu@email.com',
+      modal_license_lbl: 'Tipo de Licença',
+      modal_excl: 'Exclusivo — Direitos completos, removido do catálogo',
+      modal_nonexcl: 'Não Exclusivo — Múltiplos compradores permitidos',
+      modal_msg_lbl: 'Sua Oferta + Detalhes do Projeto', modal_msg_ph: '$___ — Descreva seu projeto, planos de lançamento, label...',
+      modal_note: 'Propostas revisadas em 48 horas. Arquivos entregues como .WAV sem compressão. Acordos exclusivos incluem transferência total de direitos.',
+      modal_submit: 'Enviar Proposta →',
+      alert_fill: 'Por favor, preencha todos os campos.',
+      ll_excl: 'Licença Exclusiva', ll_non: 'Licença Não Exclusiva'
+    }
+  };
+
+  function getLang() { return localStorage.getItem('vgp-lang') || 'en'; }
+  function T(k) { const l = getLang(); return (TRANSLATIONS[l]||{})[k] ?? TRANSLATIONS.en[k] ?? k; }
+
+  function setLang(lang) {
+    localStorage.setItem('vgp-lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { const v = T(el.dataset.i18n); if (v !== undefined) el.textContent = v; });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => { const v = T(el.dataset.i18nHtml); if (v !== undefined) el.innerHTML = v; });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => { const v = T(el.dataset.i18nPh); if (v !== undefined) el.placeholder = v; });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    renderPicks();
+    renderJoin();
+  }
+
+  const GC = { techno:'var(--c-techno)', industrial:'var(--c-techno)', melodic:'var(--c-melodic)', progressive:'var(--c-progressive)', deep:'var(--c-deep)', ambient:'var(--c-ambient)' };
+
+  const HOT_PICKS = [
+    { artist:'Atheon', page:'atheon.html', tracks:[
+      {n:1,title:'Concrete Ritual',genre:'techno',genreLabel:'Techno',bpm:138,key:'A min',dur:'6:42',desc:'A raw, driving peak-hour techno cut. Aggressive kick pattern, hypnotic hi-hat rolls, and a synth motif that loops deep into the mix. Built for the darkest rooms.'},
+      {n:3,title:'Solar Drift',genre:'progressive',genreLabel:'Progressive',bpm:126,key:'F# min',dur:'8:04',desc:'Progressive house that builds slow and rewards patience. A tension arc across eight minutes with a payoff that hits like dawn breaking at an open-air stage.'},
+      {n:6,title:'Aurelius',genre:'melodic',genreLabel:'Melodic',bpm:124,key:'C min',dur:'7:55',desc:'Cinematic melodic techno — orchestral textures blended with electronic production into something that refuses genre labels. A serious artistic statement.'}
+    ]},
+    { artist:'Crota', page:'crota.html', tracks:[
+      {n:1,title:'Ritual Sequence',genre:'techno',genreLabel:'Techno',bpm:140,key:'B min',dur:'6:28',desc:'A systematic dismantling of restraint. Hammering kick, shrieking resonance, and a sequence that refuses to resolve. Peak-hour concrete.'},
+      {n:2,title:'Steel Cathedral',genre:'techno',genreLabel:'Techno',bpm:145,key:'A min',dur:'7:02',desc:'Monolithic. Reverb-drenched claps echo through what sounds like a real steel structure. Industrial in the truest sense — not a metaphor, a fact.'},
+      {n:5,title:'Iron Veil',genre:'melodic',genreLabel:'Melodic',bpm:126,key:'F min',dur:'7:30',desc:'The rare melodic side of Crota — a corroded chord structure over a slower, hypnotic groove. Darker than most melodic productions, angrier than most ambient ones.'}
+    ]},
+    { artist:'Oryx', page:'oryx.html', tracks:[
+      {n:1,title:'Astral Gate',genre:'melodic',genreLabel:'Melodic',bpm:122,key:'E min',dur:'7:45',desc:'An opening. Wide, slow chords and reverbed percussion create a gateway atmosphere that takes three minutes to arrive — and never lets you leave.'},
+      {n:2,title:'Pale Covenant',genre:'progressive',genreLabel:'Progressive',bpm:125,key:'B min',dur:'8:30',desc:'Eight and a half minutes of progressive architecture. The track makes promises and keeps every single one of them. A journey with a destination.'},
+      {n:5,title:'Silver Thread',genre:'melodic',genreLabel:'Melodic',bpm:124,key:'C min',dur:'7:02',desc:'A melodic thread that runs from start to finish. The motif transforms across seven minutes — same notes, completely different feeling each time it returns.'}
+    ]}
+  ];
+
+  function renderPicks() {
+    const container = document.getElementById('picksContainer');
+    container.innerHTML = '';
+    HOT_PICKS.forEach(block => {
+      const section = document.createElement('div');
+      section.className = 'artist-block';
+      section.innerHTML = `<div class="artist-block-header"><a class="artist-block-name" href="${block.page}">${block.artist.toUpperCase()}</a><div class="artist-block-divider"></div><a class="artist-block-see" href="${block.page}">${T('picks_full')}</a></div>`;
+      const grid = document.createElement('div');
+      grid.className = 'pick-grid';
+      block.tracks.forEach((t, i) => {
+        const gc = GC[t.genre] || 'var(--red)';
+        const card = document.createElement('div');
+        card.className = 'pick-card';
+        card.style.cssText = `--gc:${gc};animation-delay:${i*0.07}s`;
+        card.innerHTML = `<div class="pick-top"><span class="pick-num">${String(t.n).padStart(2,'0')}</span><span class="pick-genre">${t.genreLabel}</span></div><h3 class="pick-title">${t.title}</h3><div class="pick-specs"><div><div class="pick-spec-lbl">${T('picks_bpm')}</div><div class="pick-spec-val">${t.bpm}</div></div><div><div class="pick-spec-lbl">${T('picks_key')}</div><div class="pick-spec-val">${t.key}</div></div><div><div class="pick-spec-lbl">${T('picks_dur')}</div><div class="pick-spec-val">${t.dur}</div></div></div><div class="pick-sep"></div><p class="pick-desc">${t.desc}</p><a class="pick-btn" href="${block.page}#catalog">${T('picks_btn')}</a>`;
+        grid.appendChild(card);
+      });
+      section.appendChild(grid);
+      container.appendChild(section);
+    });
+  }
+
+  function renderJoin() {
+    const c = document.getElementById('joinCols');
+    const items1 = T('join_col1'); const items2 = T('join_col2');
+    c.innerHTML = `<div class="join-col"><div class="join-col-label">${T('join_col1_lbl')}</div><ul class="join-list">${items1.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="join-col"><div class="join-col-label">${T('join_col2_lbl')}</div><ul class="join-list">${items2.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  }
+
+  const overlay = document.getElementById('modalOverlay');
+  function closeModal() { overlay.classList.remove('open'); document.body.style.overflow = ''; }
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  document.getElementById('btnSubmit').addEventListener('click', () => {
+    const name = document.getElementById('fName').value.trim();
+    const email = document.getElementById('fEmail').value.trim();
+    const license = document.getElementById('fLicense').value;
+    const msg = document.getElementById('fMessage').value.trim();
+    const item = window._activeItem;
+    if (!name || !email || !msg) { alert(T('alert_fill')); return; }
+    const ll = license === 'exclusive' ? T('ll_excl') : T('ll_non');
+    const artist = item ? item.artist : 'Vault';
+    const sub = encodeURIComponent(`[${artist.toUpperCase()} / Vault] Proposal: "${item?item.title:''}" — ${ll}`);
+    const body = encodeURIComponent(`Hi ${artist},\n\nI'm interested in: ${item?item.title:''}\nDetails: ${item?item.meta:''}\nLicense: ${ll}\n\nArtist: ${name}\nContact: ${email}\n\nOffer & details:\n${msg}`);
+    window.location.href = `mailto:${EMAIL}?subject=${sub}&body=${body}`;
+    closeModal();
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang));
+  });
+
+  setLang(getLang());
+</script>
+</body>
+</html>
